@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Smart Farm Monitoring System – real-time IoT sensor dashboard for soil moisture, temperature, and humidity." />
+  <title>Smart Farm Monitoring Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ========== TOAST ========== -->
+  <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+  <!-- ========== HEADER ========== -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo-icon" aria-hidden="true">🌿</div>
+      <div>
+        <h1 class="header-title">Smart Farm Monitoring Dashboard</h1>
+        <p class="header-sub">Real-time IoT Environmental Monitor</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="status-badge" id="statusBadge">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Connecting…</span>
+      </div>
+      <div class="datetime" id="datetime">--</div>
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <!-- ========== SENSOR CARDS ========== -->
+    <section aria-labelledby="cards-heading">
+      <h2 id="cards-heading" class="section-title">Live Sensor Readings</h2>
+      <div class="cards-grid">
+
+        <div class="card" id="card-moisture">
+          <div class="card-icon" aria-hidden="true">💧</div>
+          <div class="card-body">
+            <p class="card-label">Soil Moisture</p>
+            <p class="card-value" id="val-moisture">--</p>
+            <p class="card-unit">%</p>
+          </div>
+          <div class="card-bar-wrap"><div class="card-bar" id="bar-moisture"></div></div>
+        </div>
+
+        <div class="card" id="card-airtemp">
+          <div class="card-icon" aria-hidden="true">🌡️</div>
+          <div class="card-body">
+            <p class="card-label">Air Temperature</p>
+            <p class="card-value" id="val-airtemp">--</p>
+            <p class="card-unit">°C</p>
+          </div>
+          <div class="card-bar-wrap"><div class="card-bar" id="bar-airtemp"></div></div>
+        </div>
+
+        <div class="card" id="card-humidity">
+          <div class="card-icon" aria-hidden="true">🌫️</div>
+          <div class="card-body">
+            <p class="card-label">Humidity</p>
+            <p class="card-value" id="val-humidity">--</p>
+            <p class="card-unit">%</p>
+          </div>
+          <div class="card-bar-wrap"><div class="card-bar" id="bar-humidity"></div></div>
+        </div>
+
+        <div class="card" id="card-soiltemp">
+          <div class="card-icon" aria-hidden="true">🌱</div>
+          <div class="card-body">
+            <p class="card-label">Soil Temperature</p>
+            <p class="card-value" id="val-soiltemp">--</p>
+            <p class="card-unit">°C</p>
+          </div>
+          <div class="card-bar-wrap"><div class="card-bar" id="bar-soiltemp"></div></div>
+        </div>
+
+        <div class="card card-inactive" id="card-light">
+          <div class="card-icon" aria-hidden="true">☀️</div>
+          <div class="card-body">
+            <p class="card-label">Light Level</p>
+            <p class="card-value card-nc" id="val-light">Not Connected</p>
+            <p class="card-unit">lux</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========== CHARTS ========== -->
+    <section aria-labelledby="charts-heading">
+      <h2 id="charts-heading" class="section-title">Sensor Trends <span class="section-badge">Last 20 readings</span></h2>
+      <div class="charts-grid">
+
+        <div class="chart-card">
+          <p class="chart-title">💧 Soil Moisture Trend</p>
+          <canvas id="chartMoisture" height="130" aria-label="Soil Moisture trend chart"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <p class="chart-title">🌡️ Air Temperature Trend</p>
+          <canvas id="chartAirtemp" height="130" aria-label="Air Temperature trend chart"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <p class="chart-title">🌫️ Humidity Trend</p>
+          <canvas id="chartHumidity" height="130" aria-label="Humidity trend chart"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <p class="chart-title">🌱 Soil Temperature Trend</p>
+          <canvas id="chartSoiltemp" height="130" aria-label="Soil Temperature trend chart"></canvas>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========== SENSOR STATUS ========== -->
+    <section aria-labelledby="status-heading">
+      <h2 id="status-heading" class="section-title">Sensor Status</h2>
+      <div class="status-grid">
+
+        <div class="status-item active">
+          <span class="status-icon">✓</span>
+          <span class="status-name">Soil Moisture Sensor</span>
+          <span class="status-chip active-chip">Active</span>
+        </div>
+
+        <div class="status-item active">
+          <span class="status-icon">✓</span>
+          <span class="status-name">Temperature &amp; Humidity Sensor</span>
+          <span class="status-chip active-chip">Active</span>
+        </div>
+
+        <div class="status-item active">
+          <span class="status-icon">✓</span>
+          <span class="status-name">Soil Temperature (DS18B20)</span>
+          <span class="status-chip active-chip">Active</span>
+        </div>
+
+        <div class="status-item inactive">
+          <span class="status-icon">✗</span>
+          <span class="status-name">LDR Sensor (Light)</span>
+          <span class="status-chip inactive-chip">Not Connected</span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========== REPORT GENERATION ========== -->
+    <section aria-labelledby="report-heading" class="report-section">
+      <div class="report-header">
+        <div>
+          <h2 id="report-heading" class="section-title" style="margin-bottom:4px;">📧 Generate Report</h2>
+          <p class="report-desc">Export a PDF summary of current sensor data and email it instantly.</p>
+        </div>
+        <div class="report-icon" aria-hidden="true">📄</div>
+      </div>
+
+      <div class="report-form">
+        <div class="input-wrap">
+          <label for="emailInput" class="sr-only">Email Address</label>
+          <input
+            type="email"
+            id="emailInput"
+            class="report-input"
+            placeholder="Enter your email address…"
+            autocomplete="email"
+          />
+        </div>
+        <button id="reportBtn" class="report-btn" onclick="generateReport()">
+          <span id="reportBtnText">Generate &amp; Send Report</span>
+          <span id="reportBtnSpinner" class="spinner hidden" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div class="report-features">
+        <span class="feature-tag">📊 Sensor averages</span>
+        <span class="feature-tag">📋 Sensor status</span>
+        <span class="feature-tag">🕒 Timestamped report</span>
+        <span class="feature-tag">📧 Email delivery</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <p>Smart Farm Monitoring System &copy; 2026 &mdash; Powered by ESP32 &amp; Flask</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
